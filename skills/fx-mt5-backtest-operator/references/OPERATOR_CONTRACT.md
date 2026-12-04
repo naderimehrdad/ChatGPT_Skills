@@ -1,4 +1,4 @@
-# Operator contract — v3.0.0 candidate
+# Operator contract — v3.1.0
 
 ## Submission
 Repository naderimehrdad/Fx_MT5_Operator, branch operator-v2-local.
@@ -19,7 +19,7 @@ Successful selected reports/CSV retained 90 days; failed diagnostics 7 days; per
 Windows interactive Administrator session, isolated portable MT5, scheduled task FxMT5-OperatorV3 at logon. No assumption of operation before login or after reboot until tested. No GitHub Actions runner in execution path. Dedicated terminal busy check is mandatory; never touch live MT5. Remote Desktop Commander only for maintenance. No ad hoc alternative execution without explicit owner approval.
 
 ## Evidence
-Report job ID, immutable strategy and engine commits, exact parameters, audit, history status, metrics and archive ID. Preserve project documentation governance and strict real-tick requirements. V3 is a candidate until multi-case acceptance is proven; updating repository does not install personal skill automatically.
+Report job ID, immutable strategy and engine commits, exact parameters, audit, history status, metrics and archive ID. Preserve project documentation governance and strict real-tick requirements. V3.1 multi-case acceptance is proven; updating repository does not install personal skill automatically.
 
 ## Legacy contract (historical only; not an active execution path)
 # Operator contract — v1.2.0
@@ -55,3 +55,10 @@ If the MT5 execution fails due to history, keep its ZIP as failure evidence. Do 
 - A plan with three attempts is `FAILED_MAX_RETRIES`; blocked real-tick plans are `HISTORY_BLOCKED`. Diagnose using the original logs and audit before retry/reset. Never turn a green GitHub workflow into an inferred MT5 success.
 - Before adding a new EA version from another development chat, inspect the live workflow's supported expert layout, module paths and SET file. Adding a plan alone does not guarantee the EA compiles.
 
+
+## V3.1 performance protocol
+- Queue and request schema unchanged. Group cases sharing source commit in one batch where practical. Source/SET/tree cache keyed by immutable commit; EX5 cache keyed by source/dependency/compiler fingerprints, with digest verification and bounded eviction. Cache misses and monthly instrumentation may require compilation.
+- Results include telemetry.source_hits, source_misses, tree_hits, prepare_sec, ex5_hit, build_sec, total_sec. Adapter total excludes final batch upload/publication. Never extrapolate short-window speedup to annual tests without measurement.
+- Drive archives grouped by retention class (90 days, 7 days, permanent); cases may share drive_id, with archive_member identifying the case folder. Fetch archive once only when detailed evidence needed. Confirm audit and upload before cleanup.
+- Single execution slot on current 1-vCPU/2-GiB server. Parallel execution deferred to stronger server. Interrupted jobs require new unique ID and review of prior evidence, not blind retry. Startup after reboot not yet validated.
+- Acceptance evidence: https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v2-local/operator-v3/results/v31-cache-acceptance-retry-20261204.json
