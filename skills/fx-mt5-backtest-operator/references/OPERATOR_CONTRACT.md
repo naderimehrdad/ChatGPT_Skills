@@ -1,3 +1,27 @@
+# Operator contract — v3.0.0 candidate
+
+## Submission
+Repository naderimehrdad/Fx_MT5_Operator, branch operator-v2-local.
+Create operator-v3/requests/<unique-id>.json; read operator-v3/results/<unique-id>.json. Never overwrite an existing job.
+Example:
+```json
+{"mode":"batch","cases":[{"mode":"backtest","expert":"FxOperatorV3Acceptance","set_file":"operator_v3_acceptance.set","commit":"e1ad001f60f04fdc5d4cfcf5d204e16933d6b93d","symbol":"XAUUSD","period":"M15","from_date":"2026.11.25","to_date":"2026.11.28"}]}
+```
+One to 32 cases; retain_permanent=true on a case requests permanent archive. Commit must exist in central repository; dates YYYY.MM.DD, end is MT5 end boundary. Current engine uses fixed USD 2000, leverage 100; reject unsupported requested overrides rather than silently substitute. Verify actual source layout, SET and policy before submitting. Only run Model 4 in verified real-tick windows; no generated fallback. Do not bypass execution policy.
+
+## Lifecycle
+Request committed -> SQLite running -> native MT5 result -> audit -> Drive checksum/size verification -> GitHub result readback -> local cleanup. Distinguish each stage. Missing result is not proof of running. Results include per-case status, audit, metrics and drive_id; state completed alone does not establish archive success. Check archive_error separately. Do not report unverified performance. Failed runs are not successful even if archived. Do not retry native execution solely to recover an archive.
+
+## Storage
+Successful selected reports/CSV retained 90 days; failed diagnostics 7 days; permanent cases exempt. Expiry moves only tagged V3 files in the dedicated archive folder to trash. Local cleanup follows confirmed GitHub result and Drive upload; preserve failed transfers. Raw failed logs currently withheld pending redaction. No secrets in artifacts.
+
+## Operations
+Windows interactive Administrator session, isolated portable MT5, scheduled task FxMT5-OperatorV3 at logon. No assumption of operation before login or after reboot until tested. No GitHub Actions runner in execution path. Dedicated terminal busy check is mandatory; never touch live MT5. Remote Desktop Commander only for maintenance. No ad hoc alternative execution without explicit owner approval.
+
+## Evidence
+Report job ID, immutable strategy and engine commits, exact parameters, audit, history status, metrics and archive ID. Preserve project documentation governance and strict real-tick requirements. V3 is a candidate until multi-case acceptance is proven; updating repository does not install personal skill automatically.
+
+## Legacy contract (historical only; not an active execution path)
 # Operator contract — v1.2.0
 
 ## Queue submission
@@ -30,3 +54,4 @@ If the MT5 execution fails due to history, keep its ZIP as failure evidence. Do 
 - Dispatch may be triggered by push, cron, manual request and direct chaining. The current queue uses a local completed ledger, blocked IDs and attempt counts, plus GitHub concurrency for the scheduler; these are not an atomic per-plan lock. Detect duplicate plan IDs/runs, avoid simultaneous dispatch and propose a durable claim/lock before describing the queue as race-free.
 - A plan with three attempts is `FAILED_MAX_RETRIES`; blocked real-tick plans are `HISTORY_BLOCKED`. Diagnose using the original logs and audit before retry/reset. Never turn a green GitHub workflow into an inferred MT5 success.
 - Before adding a new EA version from another development chat, inspect the live workflow's supported expert layout, module paths and SET file. Adding a plan alone does not guarantee the EA compiles.
+
