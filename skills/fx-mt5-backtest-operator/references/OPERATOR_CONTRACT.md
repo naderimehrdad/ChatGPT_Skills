@@ -1,7 +1,7 @@
-# Operator contract — v3.1.0
+# Operator contract — v3.1.1
 
 ## Submission
-Repository naderimehrdad/Fx_MT5_Operator, branch operator-v2-local.
+Repository naderimehrdad/Fx_MT5_Operator, branch operator-v3-new-server.
 Create operator-v3/requests/<unique-id>.json; read operator-v3/results/<unique-id>.json. Never overwrite an existing job.
 Example:
 ```json
@@ -60,5 +60,12 @@ If the MT5 execution fails due to history, keep its ZIP as failure evidence. Do 
 - Queue and request schema unchanged. Group cases sharing source commit in one batch where practical. Source/SET/tree cache keyed by immutable commit; EX5 cache keyed by source/dependency/compiler fingerprints, with digest verification and bounded eviction. Cache misses and monthly instrumentation may require compilation.
 - Results include telemetry.source_hits, source_misses, tree_hits, prepare_sec, ex5_hit, build_sec, total_sec. Adapter total excludes final batch upload/publication. Never extrapolate short-window speedup to annual tests without measurement.
 - Drive archives grouped by retention class (90 days, 7 days, permanent); cases may share drive_id, with archive_member identifying the case folder. Fetch archive once only when detailed evidence needed. Confirm audit and upload before cleanup.
-- Single execution slot on current 1-vCPU/2-GiB server. Parallel execution deferred to stronger server. Interrupted jobs require new unique ID and review of prior evidence, not blind retry. Startup after reboot not yet validated.
-- Acceptance evidence: https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v2-local/operator-v3/results/v31-cache-acceptance-retry-20261204.json
+- Single execution slot on the active server. Parallel execution is not enabled. Interrupted jobs require new unique ID and review of prior evidence, not blind retry. Startup after reboot not yet validated.
+- Acceptance evidence: https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v3-new-server/operator-v3/results/v31-cache-acceptance-retry-20261204.json
+
+## Active server and queue cutover — 2026-12-06
+The active execution host is WIN-P7MA35DRF6Q. New requests and results use branch operator-v3-new-server, with unchanged operator-v3/requests and operator-v3/results paths and schemas. operator-v2-local is historical. The new branch retains completed historical requests/results from the cutover snapshot; no pending request was observed. Never submit the same experiment to both branches. Do not change the previous host as part of normal operation.
+
+The local worker is C:\\FxMT5Tester\\OperatorV3\\worker.py; terminal is C:\\FxMT5Tester\\Terminal\\terminal64.exe. Start-Worker.ps1 selects FX_OPERATOR_QUEUE_BRANCH=operator-v3-new-server and decrypts the local GitHub credential. Scheduled task FxMT5-OperatorV3 runs at interactive Administrator logon, with one execution slot. Full reboot/logoff recovery remains unverified; no automatic login is configured. The separate Program Files terminal and MPSignalGateway are outside the tester's scope.
+
+Native acceptance new-server-acceptance-20261206a executed the pinned v2.1 reference twice (cold and warm cache), with 100% real ticks, 106/106 input matches, identical prior reference metrics, verified grouped Drive upload, GitHub result readback and local cleanup. This does not establish annual history coverage or validate a later strategy version. Original result UTC is eight hours fast because of the host's unsynchronized clock at execution; keep that original immutable and consult docs/new-server-migration-20261206.md for chronology.
