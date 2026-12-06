@@ -1,4 +1,4 @@
-# Operator contract — v3.1.1
+# Operator contract — v3.2.0
 
 ## Submission
 Repository naderimehrdad/Fx_MT5_Operator, branch operator-v3-new-server.
@@ -7,7 +7,7 @@ Example:
 ```json
 {"mode":"batch","cases":[{"mode":"backtest","expert":"FxOperatorV3Acceptance","set_file":"operator_v3_acceptance.set","commit":"e1ad001f60f04fdc5d4cfcf5d204e16933d6b93d","symbol":"XAUUSD","period":"M15","from_date":"2026.11.25","to_date":"2026.11.28"}]}
 ```
-One to 32 cases; retain_permanent=true on a case requests permanent archive. Commit must exist in central repository; dates YYYY.MM.DD, end is MT5 end boundary. Current engine uses fixed USD 2000, leverage 100; reject unsupported requested overrides rather than silently substitute. Verify actual source layout, SET and policy before submitting. Only run Model 4 in verified real-tick windows; no generated fallback. Do not bypass execution policy.
+One to 32 cases; retain_permanent=true on a case requests permanent archive. Commit must exist in central repository; dates YYYY.MM.DD, end is MT5 end boundary. Current engine uses fixed USD 2000, leverage 100; reject unsupported requested overrides rather than silently substitute. Verify actual source layout, SET and policy before submitting. Only run Model 4 under current main execution-policy.json. Strict full real ticks and no fallback remain the default. Its exactly qualified annual research windows retain the approved minimum 98% native quality and explicit generated-minute caps; report both observed native quality and fallback. Never broaden those windows or bypass the native audit.
 
 ## Lifecycle
 Request committed -> SQLite running -> native MT5 result -> audit -> Drive checksum/size verification -> GitHub result readback -> local cleanup. Distinguish each stage. Missing result is not proof of running. Results include per-case status, audit, metrics and drive_id; state completed alone does not establish archive success. Check archive_error separately. Do not report unverified performance. Failed runs are not successful even if archived. Do not retry native execution solely to recover an archive.
@@ -20,6 +20,21 @@ Windows interactive Administrator session, isolated portable MT5, scheduled task
 
 ## Evidence
 Report job ID, immutable strategy and engine commits, exact parameters, audit, history status, metrics and archive ID. Preserve project documentation governance and strict real-tick requirements. V3.1 multi-case acceptance is proven; updating repository does not install personal skill automatically.
+
+## Active V3.2 operations
+Use the unchanged queue on WIN-P7MA35DRF6Q. Runtime source is `operator-v3.2/v32`; the installed immutable release commit is `a5cb15be1e4bb67375893c7b155b39852bdcb02f`. The existing logon task/controller/data root and jobs ledger are preserved. Start-Worker.ps1 selects the release and data root, decrypting only the existing local credential. Release file hashes must pass its manifest check before polling.
+
+Two native terminals run under FxMT5TestA and FxMT5TestB, distinct Windows profiles, portable roots `C:\\FxMT5Tester\\Slots\\slot1\\Terminal` / `slot2\\Terminal`, and local agent ports 3200/3210. Profile separation prevents unchanged FILE_COMMON ownership collisions. Native users are not administrators; test-slot ACLs and administrator-bound DPAPI credential files protect their scope. No GitHub token is inherited by native terminals. Internal MCP is disabled only in test copies. Do not access or modify the real-account terminal or MPSignalGateway.
+
+Choose a maximum of two slots only when CPU count is at least two and both available physical RAM and commit headroom are at least 3000 MiB. Otherwise choose one. The measured annual pair reached approximately 374 MiB minimum available RAM; resource-dependent admission is mandatory. A batch of 32 cases does not imply 32 parallel agents.
+
+Use one controller per queue and active host. It holds worker.lock; SQLite immediate transactions and conditional case claims plus per-terminal OS locks prevent local duplicate dispatch. Finished/computed cases are durably recorded before external archive I/O. Restart archives/publishes computed or partially finished receipts without replaying native execution. A claimed interrupted case needs evidence review and a fresh ID for a deliberate rerun. Keep original results and ledger rows. Recover upload/publication instead of rerunning successful native cases.
+
+Results retain prior fields, with additive operator_version, slot, policy_commit, agent_port and phase/batch telemetry. Source/SET/dependency/compiler hashes control caches; absolute compile paths keep binary caches safe between profiles. Read compact JSON first and only retrieve needed detailed archives.
+
+Accepted warm annual pair `perf-v32-profile-pair-20261206a` on staging operator-v3.2-perf reproduced all 634 trade records, all metrics, 112 inputs and 100% native quality. Complete supervised wall 268.523 s versus old adapter sum 548.860 s establishes at least 51.08% full-batch reduction; old full publication wall was not separately instrumented. `perf-v32-history2025-20261206a` passed at 99% with 580/351995 fallback minutes, exactly the pre-existing annual research limit. This neither relaxes strict unqualified windows nor establishes 100% pure real-tick coverage for 2025.
+
+Native production verification is `v32-production-acceptance-20261206a` on the active branch. Inspect its audit, archive, engine_commit and publication before claiming the cutover complete. Preserve history and failed concurrency evidence. See operator-v3.2/docs/PERFORMANCE_EVIDENCE.md and validation-evidence.json. Startup before login / after reboot or logoff remains unproven.
 
 ## Legacy contract (historical only; not an active execution path)
 # Operator contract — v1.2.0
@@ -56,14 +71,14 @@ If the MT5 execution fails due to history, keep its ZIP as failure evidence. Do 
 - Before adding a new EA version from another development chat, inspect the live workflow's supported expert layout, module paths and SET file. Adding a plan alone does not guarantee the EA compiles.
 
 
-## V3.1 performance protocol
+## V3.1 performance protocol (historical)
 - Queue and request schema unchanged. Group cases sharing source commit in one batch where practical. Source/SET/tree cache keyed by immutable commit; EX5 cache keyed by source/dependency/compiler fingerprints, with digest verification and bounded eviction. Cache misses and monthly instrumentation may require compilation.
 - Results include telemetry.source_hits, source_misses, tree_hits, prepare_sec, ex5_hit, build_sec, total_sec. Adapter total excludes final batch upload/publication. Never extrapolate short-window speedup to annual tests without measurement.
 - Drive archives grouped by retention class (90 days, 7 days, permanent); cases may share drive_id, with archive_member identifying the case folder. Fetch archive once only when detailed evidence needed. Confirm audit and upload before cleanup.
-- Single execution slot on the active server. Parallel execution is not enabled. Interrupted jobs require new unique ID and review of prior evidence, not blind retry. Startup after reboot not yet validated.
+- V3.1 used one execution slot; V3.2 active capacity is governed by the section above. Interrupted jobs require new unique ID and review of prior evidence, not blind retry. Startup after reboot not yet validated.
 - Acceptance evidence: https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v3-new-server/operator-v3/results/v31-cache-acceptance-retry-20261204.json
 
-## Active server and queue cutover — 2026-12-06
+## Initial server and queue cutover (historical V3.1) — 2026-12-06
 The active execution host is WIN-P7MA35DRF6Q. New requests and results use branch operator-v3-new-server, with unchanged operator-v3/requests and operator-v3/results paths and schemas. operator-v2-local is historical. The new branch retains completed historical requests/results from the cutover snapshot; no pending request was observed. Never submit the same experiment to both branches. Do not change the previous host as part of normal operation.
 
 The local worker is C:\\FxMT5Tester\\OperatorV3\\worker.py; terminal is C:\\FxMT5Tester\\Terminal\\terminal64.exe. Start-Worker.ps1 selects FX_OPERATOR_QUEUE_BRANCH=operator-v3-new-server and decrypts the local GitHub credential. Scheduled task FxMT5-OperatorV3 runs at interactive Administrator logon, with one execution slot. Full reboot/logoff recovery remains unverified; no automatic login is configured. The separate Program Files terminal and MPSignalGateway are outside the tester's scope.
