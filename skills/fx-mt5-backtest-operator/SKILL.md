@@ -2,9 +2,19 @@
 name: fx-mt5-backtest-operator
 description: Submit and audit shared Windows MT5 backtests via the Fx_MT5_Operator V3 GitHub batch queue, retrieve compact verified results and Drive archives.
 ---
-# Fx MT5 Backtest Operator — v3.2.1
+# Fx MT5 Backtest Operator — v3.3.0
 
 Use the shared V3 operator for all EA-development projects. Do not construct per-experiment remote scripts or use GitHub Actions for execution. Remote Desktop Commander is reserved for infrastructure diagnostics and repair.
+
+## Active V3.3 dedicated project routing — 2026-12-08
+- Slot1 is exclusively MomentumProfit (`XAUUSD_MomentumProfit*`); slot2 exclusively Hedge (`FxHedge_*`). The optional `project` must match the inferred role. Unknown experts or conflicting project/profile fields are blocked. Existing batch/source/SET/result schemas remain compatible.
+- Keep both role lanes eligible even when resources permit only one native run. Never reduce eligibility to the first slot or move Hedge into slot1. Each lane is FIFO and serial; separate batches can progress through independent lanes.
+- A fair shared admission gate allows up to two native runs only with two CPUs and at least 3000 MiB idle available physical RAM and commit headroom. It rechecks headroom before the second run (1600 MiB floor); a single launch needs at least 1536 MiB. Low memory serializes the projects on their own terminals; configured slots do not prove concurrency.
+- Preserve separate Windows identities, ports, native OS locks, per-role digest-verified caches, Model 4 and all existing native history/profile/replay audits. No EA or SET trading changes. Never access the real terminal or MPSignalGateway.
+- Runtime source is `operator-v3.3/`, immutable release `b377e5889432f4fd7c7feae1ef46e833a80dc877`. The existing logon task, production queue/data root and durable ledger remain authoritative.
+- Persist completed case receipts before archiving/publication. Never replay a native claim after a generic restart. Unstarted queued cases may continue; interrupted claims require review.
+- Exception for this repair only: the owner explicitly authorized stopping the queue/current work and resuming it after repair. The interrupted attempt of `mp-v231-rc1-acceptance-20261208` is retained in quarantine and `case_attempts_v33`; a digest-pinned one-shot `owner_resumes_v33` token authorizes its single replacement attempt. Preserve all completed cases. This is not permission for blind retries of older failed Hedge experiments.
+- See `operator-v3.3/docs/routing-acceptance-20261208.md` and native control `routing-v33-native-20261208`. Current native acceptance was resource-serialized; do not claim a new 50% speedup or a full-year completed Hedge sample from a broker stop-out control.
 
 ## Protocol
 Repository `naderimehrdad/Fx_MT5_Operator`, branch `operator-v3-new-server`.
@@ -18,7 +28,7 @@ Repository `naderimehrdad/Fx_MT5_Operator`, branch `operator-v3-new-server`.
 - No credentials in chat, requests or reports. Do not rerun a completed test solely to recover an archive.
 - Preserve version provenance, existing project governance, and user constraints. Do not change trading logic for infrastructure work.
 
-## Active V3.2 deployment — 2026-12-06
+## Historical V3.2 deployment — 2026-12-06
 - Keep the same host, queue branch and request/result schemas. The single `FxMT5-OperatorV3` task starts the immutable V3.2 release through the preserved `C:\\FxMT5Tester\\OperatorV3\\Start-Worker.ps1`. The data root and existing ledger remain there; V3.1 code is retained for idle rollback.
 - Use up to two native portable slots: `C:\\FxMT5Tester\\Slots\\slot1\\Terminal` and `slot2\\Terminal`, local agent ports 3200/3210, under distinct non-administrator Windows identities/profiles. Separate profiles are mandatory: unchanged RC2 uses FILE_COMMON ownership locks, so directories/ports alone do not isolate concurrent tests.
 - Admit two slots only with at least two logical CPUs, 3000 MiB available RAM and 3000 MiB commit headroom. Otherwise dispatch one. Never promise two concurrent annual tests under arbitrary server load; do not increase beyond two on this host.

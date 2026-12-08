@@ -1,11 +1,21 @@
-# Operator contract — v3.2.1
+# Operator contract — v3.3.0
+
+## Active V3.3 dedicated project routing — 2026-12-08
+- Slot1 is exclusively MomentumProfit (`XAUUSD_MomentumProfit*`); slot2 exclusively Hedge (`FxHedge_*`). The optional `project` must match the inferred role. Unknown experts or conflicting project/profile fields are blocked. Existing batch/source/SET/result schemas remain compatible.
+- Keep both role lanes eligible even when resources permit only one native run. Never reduce eligibility to the first slot or move Hedge into slot1. Each lane is FIFO and serial; separate batches can progress through independent lanes.
+- A fair shared admission gate allows up to two native runs only with two CPUs and at least 3000 MiB idle available physical RAM and commit headroom. It rechecks headroom before the second run (1600 MiB floor); a single launch needs at least 1536 MiB. Low memory serializes the projects on their own terminals; configured slots do not prove concurrency.
+- Preserve separate Windows identities, ports, native OS locks, per-role digest-verified caches, Model 4 and all existing native history/profile/replay audits. No EA or SET trading changes. Never access the real terminal or MPSignalGateway.
+- Runtime source is `operator-v3.3/`, immutable release `b377e5889432f4fd7c7feae1ef46e833a80dc877`. The existing logon task, production queue/data root and durable ledger remain authoritative.
+- Persist completed case receipts before archiving/publication. Never replay a native claim after a generic restart. Unstarted queued cases may continue; interrupted claims require review.
+- Exception for this repair only: the owner explicitly authorized stopping the queue/current work and resuming it after repair. The interrupted attempt of `mp-v231-rc1-acceptance-20261208` is retained in quarantine and `case_attempts_v33`; a digest-pinned one-shot `owner_resumes_v33` token authorizes its single replacement attempt. Preserve all completed cases. This is not permission for blind retries of older failed Hedge experiments.
+- See `operator-v3.3/docs/routing-acceptance-20261208.md` and native control `routing-v33-native-20261208`. Current native acceptance was resource-serialized; do not claim a new 50% speedup or a full-year completed Hedge sample from a broker stop-out control.
 
 ## Submission
 Repository naderimehrdad/Fx_MT5_Operator, branch operator-v3-new-server.
 Create operator-v3/requests/<unique-id>.json; read operator-v3/results/<unique-id>.json. Never overwrite an existing job.
 Example:
 ```json
-{"mode":"batch","cases":[{"mode":"backtest","expert":"FxOperatorV3Acceptance","set_file":"operator_v3_acceptance.set","commit":"e1ad001f60f04fdc5d4cfcf5d204e16933d6b93d","symbol":"XAUUSD","period":"M15","from_date":"2026.11.25","to_date":"2026.11.28"}]}
+{"mode":"batch","cases":[{"mode":"backtest","expert":"XAUUSD_MomentumProfit_RA01","set_file":"MP_V231_RC1_LOT003.set","commit":"d846f065f9ee99eed3a5004e2447ed6bcc562d17","symbol":"XAUUSD","period":"M15","from_date":"2026.11.25","to_date":"2026.11.28"}]}
 ```
 One to 32 cases; retain_permanent=true on a case requests permanent archive. Commit must exist in central repository; dates YYYY.MM.DD, end is MT5 end boundary. Ordinary unprofiled cases use USD 2000 and leverage 100; reject unsupported requested overrides rather than silently substitute. Explicitly approved immutable project profiles may define their own supported settings, which must be audited against that profile. Verify actual source layout, SET and policy before submitting. Only run Model 4 under current main execution-policy.json. Strict full real ticks and no fallback remain the default. Its exactly qualified annual research windows retain the approved minimum 98% native quality and explicit generated-minute caps; report both observed native quality and fallback. Never broaden those windows or bypass the native audit.
 
@@ -21,7 +31,7 @@ Windows interactive Administrator session, isolated portable MT5, scheduled task
 ## Evidence
 Report job ID, immutable strategy and engine commits, exact parameters, audit, history status, metrics and archive ID. Preserve project documentation governance and strict real-tick requirements. V3.1 multi-case acceptance is proven; updating repository does not install personal skill automatically.
 
-## Active V3.2 operations
+## Historical V3.2 operations
 Use the unchanged queue on WIN-P7MA35DRF6Q. Runtime source is `operator-v3.2/v32`; the initial V3.2.0 acceptance used `a5cb15be1e4bb67375893c7b155b39852bdcb02f`. The runtime observed on 2026-12-08 is V3.2.1, manifest commit `ad48642e614fc04c2b45cfefe501c601149744c6`, local variant suffix `-skip-unexec`. The existing logon task/controller/data root and jobs ledger are preserved. Start-Worker.ps1 selects the release and data root, decrypting only the existing local credential. Release file hashes must pass its manifest check before polling.
 
 Two native terminals run under FxMT5TestA and FxMT5TestB, distinct Windows profiles, portable roots `C:\\FxMT5Tester\\Slots\\slot1\\Terminal` / `slot2\\Terminal`, and local agent ports 3200/3210. Profile separation prevents unchanged FILE_COMMON ownership collisions. Native users are not administrators; test-slot ACLs and administrator-bound DPAPI credential files protect their scope. No GitHub token is inherited by native terminals. Internal MCP is disabled only in test copies. Do not access or modify the real-account terminal or MPSignalGateway.
