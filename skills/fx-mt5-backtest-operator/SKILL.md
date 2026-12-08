@@ -2,7 +2,7 @@
 name: fx-mt5-backtest-operator
 description: Submit and audit shared Windows MT5 backtests via the Fx_MT5_Operator V3 GitHub batch queue, retrieve compact verified results and Drive archives.
 ---
-# Fx MT5 Backtest Operator — v3.2.0
+# Fx MT5 Backtest Operator — v3.2.1
 
 Use the shared V3 operator for all EA-development projects. Do not construct per-experiment remote scripts or use GitHub Actions for execution. Remote Desktop Commander is reserved for infrastructure diagnostics and repair.
 
@@ -28,6 +28,14 @@ Repository `naderimehrdad/Fx_MT5_Operator`, branch `operator-v3-new-server`.
 - Annual validation: two warm-cache identical 2026 cases completed in 268.523 s including supervised invocation/publication versus an old case-time lower bound of 548.860 s, at least 51.08% reduction. All 634 complete trade rows, all report metrics and 112 effective inputs matched; native quality was 100%. This is batch throughput, not a twofold single-test speedup or a cold-cache guarantee.
 - 2025 history acceptance passed at 99% native quality with 580/351995 fallback minutes under the pre-existing exception. Cached TKC files alone are not coverage proof; audit every future native run independently.
 - Read [performance evidence](https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v3-new-server/operator-v3.2/docs/PERFORMANCE_EVIDENCE.md) and result `v32-production-acceptance-20261206a` for current deployment verification. Keep the real terminal and MPSignalGateway outside all test operations. Reboot/logoff recovery remains unverified.
+
+## Slot2 data acceptance and present capacity — 2026-12-08
+- Current observed runtime is V3.2.1, manifest commit `ad48642e614fc04c2b45cfefe501c601149744c6`, local variant `-skip-unexec`. Confirm the actual startup pointer and manifest before maintenance; the older V3.2.0 deployment remains historical evidence.
+- Slot2's 2025 history repair passed four native serial controls: 2025 twice, 2026, then a return to 2025. All 127 inputs matched; 2025 quality was 99% with the existing 580/351995 fallback allowance and every metric matched the Slot1 reference. The 2026 control had 100% native quality and no fallback.
+- Repair used a complete consistent demo-broker terminal/tester store snapshot, with hashes and rollback copies. Preserve native audits; a successful TKC-only copy or guard READY status is insufficient evidence.
+- Distinguish slot data readiness, configured slots and observed parallel execution. This repair was serialized by resource admission and is not a new parallel acceptance. Both slots are configured; at final measurement only about 2309 MiB was available, below the unchanged 3000 MiB threshold, so admissible concurrency was one.
+- Read [accepted repair](https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v3-new-server/operator-v3.2/docs/slot2-repair-accepted-20261208.md) and current `C:\\FxMT5Tester\\OperatorV3\\slot-health.json` for maintenance evidence. Accepted control IDs are `slot2-repair-2025-a-20261207`, `slot2-repair-2026-single-20261208`, and `slot2-repair-2025-return-20261208` on the separate repair branch.
+- An empty claim queue does not prove all owned terminal/agent processes have exited. Preserve the idle-process preflight before cache repair. Keep superseded failure records intact and recover archives/publication without repeating native cases.
 
 ## Deployment gate
 V3.1 passed native cold/warm strategy acceptance, identical audited metrics, 100% real ticks, grouped Drive transfer and local cleanup on 2026-12-04. Do not assume the personal installed Skill has been updated merely because this repository changed.

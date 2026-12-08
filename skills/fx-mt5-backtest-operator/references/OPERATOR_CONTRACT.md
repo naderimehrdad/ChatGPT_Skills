@@ -1,4 +1,4 @@
-# Operator contract — v3.2.0
+# Operator contract — v3.2.1
 
 ## Submission
 Repository naderimehrdad/Fx_MT5_Operator, branch operator-v3-new-server.
@@ -7,7 +7,7 @@ Example:
 ```json
 {"mode":"batch","cases":[{"mode":"backtest","expert":"FxOperatorV3Acceptance","set_file":"operator_v3_acceptance.set","commit":"e1ad001f60f04fdc5d4cfcf5d204e16933d6b93d","symbol":"XAUUSD","period":"M15","from_date":"2026.11.25","to_date":"2026.11.28"}]}
 ```
-One to 32 cases; retain_permanent=true on a case requests permanent archive. Commit must exist in central repository; dates YYYY.MM.DD, end is MT5 end boundary. Current engine uses fixed USD 2000, leverage 100; reject unsupported requested overrides rather than silently substitute. Verify actual source layout, SET and policy before submitting. Only run Model 4 under current main execution-policy.json. Strict full real ticks and no fallback remain the default. Its exactly qualified annual research windows retain the approved minimum 98% native quality and explicit generated-minute caps; report both observed native quality and fallback. Never broaden those windows or bypass the native audit.
+One to 32 cases; retain_permanent=true on a case requests permanent archive. Commit must exist in central repository; dates YYYY.MM.DD, end is MT5 end boundary. Ordinary unprofiled cases use USD 2000 and leverage 100; reject unsupported requested overrides rather than silently substitute. Explicitly approved immutable project profiles may define their own supported settings, which must be audited against that profile. Verify actual source layout, SET and policy before submitting. Only run Model 4 under current main execution-policy.json. Strict full real ticks and no fallback remain the default. Its exactly qualified annual research windows retain the approved minimum 98% native quality and explicit generated-minute caps; report both observed native quality and fallback. Never broaden those windows or bypass the native audit.
 
 ## Lifecycle
 Request committed -> SQLite running -> native MT5 result -> audit -> Drive checksum/size verification -> GitHub result readback -> local cleanup. Distinguish each stage. Missing result is not proof of running. Results include per-case status, audit, metrics and drive_id; state completed alone does not establish archive success. Check archive_error separately. Do not report unverified performance. Failed runs are not successful even if archived. Do not retry native execution solely to recover an archive.
@@ -22,7 +22,7 @@ Windows interactive Administrator session, isolated portable MT5, scheduled task
 Report job ID, immutable strategy and engine commits, exact parameters, audit, history status, metrics and archive ID. Preserve project documentation governance and strict real-tick requirements. V3.1 multi-case acceptance is proven; updating repository does not install personal skill automatically.
 
 ## Active V3.2 operations
-Use the unchanged queue on WIN-P7MA35DRF6Q. Runtime source is `operator-v3.2/v32`; the installed immutable release commit is `a5cb15be1e4bb67375893c7b155b39852bdcb02f`. The existing logon task/controller/data root and jobs ledger are preserved. Start-Worker.ps1 selects the release and data root, decrypting only the existing local credential. Release file hashes must pass its manifest check before polling.
+Use the unchanged queue on WIN-P7MA35DRF6Q. Runtime source is `operator-v3.2/v32`; the initial V3.2.0 acceptance used `a5cb15be1e4bb67375893c7b155b39852bdcb02f`. The runtime observed on 2026-12-08 is V3.2.1, manifest commit `ad48642e614fc04c2b45cfefe501c601149744c6`, local variant suffix `-skip-unexec`. The existing logon task/controller/data root and jobs ledger are preserved. Start-Worker.ps1 selects the release and data root, decrypting only the existing local credential. Release file hashes must pass its manifest check before polling.
 
 Two native terminals run under FxMT5TestA and FxMT5TestB, distinct Windows profiles, portable roots `C:\\FxMT5Tester\\Slots\\slot1\\Terminal` / `slot2\\Terminal`, and local agent ports 3200/3210. Profile separation prevents unchanged FILE_COMMON ownership collisions. Native users are not administrators; test-slot ACLs and administrator-bound DPAPI credential files protect their scope. No GitHub token is inherited by native terminals. Internal MCP is disabled only in test copies. Do not access or modify the real-account terminal or MPSignalGateway.
 
@@ -35,6 +35,13 @@ Results retain prior fields, with additive operator_version, slot, policy_commit
 Accepted warm annual pair `perf-v32-profile-pair-20261206a` on staging operator-v3.2-perf reproduced all 634 trade records, all metrics, 112 inputs and 100% native quality. Complete supervised wall 268.523 s versus old adapter sum 548.860 s establishes at least 51.08% full-batch reduction; old full publication wall was not separately instrumented. `perf-v32-history2025-20261206a` passed at 99% with 580/351995 fallback minutes, exactly the pre-existing annual research limit. This neither relaxes strict unqualified windows nor establishes 100% pure real-tick coverage for 2025.
 
 Native production verification is `v32-production-acceptance-20261206a` on the active branch. Inspect its audit, archive, engine_commit and publication before claiming the cutover complete. Preserve history and failed concurrency evidence. See operator-v3.2/docs/PERFORMANCE_EVIDENCE.md and validation-evidence.json. Startup before login / after reboot or logoff remains unproven.
+
+## Slot2 data repair acceptance — 2026-12-08
+Slot2 2025 is native-validated after rebuilding complete matching demo-broker terminal and tester stores. Four fresh serial cases passed: two initial 2025 controls, one 2026 control, one 2025 return control. All 127 inputs matched. Each 2025 result matched every metric of the accepted Slot1 reference, with 99% native quality and the pre-existing 580/351995 fallback allowance. 2026 had 100% native quality and no fallback. The return control restored no monthly files, confirming retention through this year switch.
+
+Both slots are configured and the production task resumed. This repair did not establish current parallel execution: resource admission selected one slot. Final available memory was about 2309 MiB, below the unchanged 3000 MiB physical/commit threshold. Configured capacity, data health and actual concurrent execution must be reported separately. Do not reinterpret a resource-serialized control as a native history failure or claim a new twofold speedup.
+
+Accepted receipts are on branch operator-slot2-repair-20261207: slot2-repair-2025-a-20261207, slot2-repair-2026-single-20261208, slot2-repair-2025-return-20261208. The two older planned dual-case year-switch IDs remained unexecuted; do not dispatch them as blind retries. See operator-v3.2/docs/slot2-repair-accepted-20261208.md and slot2-repair-evidence-20261208.json on the active branch. Current maintenance health is C:\\FxMT5Tester\\OperatorV3\\slot-health.json. Preserve older failed-attempt records; they are historical and superseded by this serial data-health acceptance.
 
 ## Legacy contract (historical only; not an active execution path)
 # Operator contract — v1.2.0
