@@ -2,11 +2,24 @@
 name: fx-mt5-backtest-operator
 description: Submit and audit shared Windows MT5 backtests via the Fx_MT5_Operator V3 GitHub batch queue, retrieve compact verified results and Drive archives.
 ---
-# Fx MT5 Backtest Operator — v3.3.0
+# Fx MT5 Backtest Operator — v3.4.0
+
+## Current V3.4 broker routing — 2026-12-11
+
+This section supersedes all historical project-slot, demo-feed, RAM-floor and resume instructions below. Read the current [runtime contract](https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v3.4-broker-routing-20261210/operator-v3.4/docs/OPERATOR_CONTRACT.md) and [readiness evidence](https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v3.4-broker-routing-20261210/operator-v3.4/docs/readiness-20261211/README.md) before maintenance or submission.
+
+- Keep production OWNER_PAUSED: task FxMT5-OperatorV3 disabled, owner marker retained, five old queued cases frozen and no interrupted claim replay. Do not start the main queue without new owner direction. Owner-authorized isolated infrastructure acceptance uses a separate ledger and an exact batch-ID filter; it does not resume production.
+- Require explicit case broker litefinance or alpari. Route slot1 to LiteFinance-MT5-Live, native gold XAUUSD_l; slot2 to Alpari-MT5, native gold XAUUSD_i. Both supported expert families may use either broker. Retain family validation; a new arbitrary expert/layout or financial/resource profile needs central-repository support and validation, not just a queue entry.
+- Keep the installed engine cd2015e3dec575deedda4cd7b5737d9a1b16dcc0, distinct native users, ports3200/3210, OS locks, at-most-once ledger and broker/slot/family caches. The owner's selected real accounts are authorized only as tester data sources; automated live trading stays off. Never use the unrelated Program Files terminal or Signal Gateway, send orders, or read/transmit passwords.
+- Admit up to two broker lanes only under the actual window-budget gate:512 MiB reserve,640 MiB budget for windows up to35 days,1536 MiB long/unknown budget, physical AND commit headroom, and pending launch reservations. Do not reinstate the historical idle3000 MiB concurrency floor or confuse configured slots with observed overlap.
+- Bind every input proof to exact broker/server/symbol/window. Existing Alpari-MT5-Demo proofs and qualified exceptions do not transfer. Keep Model4, exact original source/SET, required execution delay, native server identity and zero-fallback strict audit. New servers have100% native acceptance only for the explicitly tested windows, not full annual coverage.
+- Use broker-bound Hedge attestations only within their approved dates. Native January datasets cover2026.01.02–2026.02.01: LiteFinance XAUUSD_FH_LF_LIVE26J / litefinance_fh_live26_jan_v1; Alpari XAUUSD_FH_AP_LIVE26 / alpari_fh_live26_jan_v1. Sixteen exact profile-source-digest bindings are installed. Retain USD30000, leverage100, approved zero swaps, entry resource hashes, presets and replay rules. Missing or out-of-range binding/attestation blocks.
+- Keep source discrepancy days blocked: LiteFinance2026.04.27 and Alpari2026.02.11, confirmed again after quarantining affected native TKC/HCC and fresh reads. Do not fabricate ticks, edit broker candles, copy another feed, extend old exceptions or declare a complete annual dataset.
+- Native queue/audit/archive/GitHub-readback acceptance passed for unchanged MomentumProfit on both brokers (2026.11.25–28,100% real ticks,112 inputs) and unchanged Hedge replay on both (2026.01.06–09,100% real ticks,93 inputs,USD30000,80 entries without skips each). These are infrastructure controls, not strategy rankings or full input-schedule completion. Full reboot/logoff recovery remains unverified.
 
 Use the shared V3 operator for all EA-development projects. Do not construct per-experiment remote scripts or use GitHub Actions for execution. Remote Desktop Commander is reserved for infrastructure diagnostics and repair.
 
-## Active V3.3 dedicated project routing — 2026-12-08
+## Historical V3.3 project routing — superseded by current V3.4
 - Slot1 is exclusively MomentumProfit (`XAUUSD_MomentumProfit*`); slot2 exclusively Hedge (`FxHedge_*`). The optional `project` must match the inferred role. Unknown experts or conflicting project/profile fields are blocked. Existing batch/source/SET/result schemas remain compatible.
 - Keep both role lanes eligible even when resources permit only one native run. Never reduce eligibility to the first slot or move Hedge into slot1. Each lane is FIFO and serial; separate batches can progress through independent lanes.
 - A fair shared admission gate allows up to two native runs only with two CPUs and at least 3000 MiB idle available physical RAM and commit headroom. It rechecks headroom before the second run (1600 MiB floor); a single launch needs at least 1536 MiB. Low memory serializes the projects on their own terminals; configured slots do not prove concurrency.
