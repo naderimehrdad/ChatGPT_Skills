@@ -4,6 +4,16 @@ description: Submit and audit shared Windows MT5 backtests via the Fx_MT5_Operat
 ---
 # Fx MT5 Backtest Operator — v3.4.0
 
+## Token-Efficient Execution Protocol (TEEP-01) — mandatory, 2026-12-12
+
+- Normal client path: GitHub only. Reuse the current session's verified contract/version and source metadata; do not reread historical sections, readiness evidence, adapter code or directory trees for each batch. Refresh only on version change, missing required evidence or a specific diagnosed inconsistency.
+- Check owner pause before dispatch. Current production is OWNER_PAUSED. Return BLOCKED_OWNER_PAUSED for ordinary execution until explicit owner resume. Authorization to run one strategy batch is NOT authorization to remove the pause, use RDC, create ad hoc remote scripts or use the isolated infrastructure acceptance path. That path is only for separately owner-authorized infrastructure acceptance.
+- When execution is permitted, validate exact supported source/SET/profile and broker/window once; submit one unique batch JSON (1–32 cases) to the canonical queue. The server owns preparation, cache, compilation, dispatch, native testing, audit, archive, publication and cleanup. No client-side per-case execution or alternate queue.
+- Read compact result JSON once on a later user request or explicit scheduled check; no tight polling or repeated status queries. Missing result = NOT_PUBLISHED, not running. Report submitted versus completed accurately. Retrieve only targeted evidence on audit failure or explicit analysis need, and never rerun native cases for archive recovery.
+- RDC calls in ordinary strategy work: ZERO. If GitHub-only execution is blocked, stop and report batch ID, stage, compact error/evidence and the required infrastructure change to GPT Infrastructure. RDC requires separate explicit owner authorization for a named infrastructure repair; do not automatically fall back to it. Never touch live MT5 or release production pause as a side effect.
+- Target client budget for a supported, already-verified batch: one submission and one result retrieval, excluding necessary source authoring and explicit follow-up checks. Record actual client tool calls and RDC calls where observable; report payload bytes where measurable, never claim actual ChatGPT token or quota savings without usage evidence. Preserve all strict native audit, at-most-once, broker/profile and archive gates.
+- Acceptance: ordinary paused submission is blocked without RDC; permitted standard batch uses GitHub only; no repeated polling; blocked or absent results are not mislabeled; native audit and pause safeguards remain intact. Missing GitHub-visible status or authorized isolated execution capability is an infrastructure gap, not permission for client workaround.
+
 ## Current V3.4 broker routing — 2026-12-11
 
 This section supersedes all historical project-slot, demo-feed, RAM-floor and resume instructions below. Read the current [runtime contract](https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v3.4-broker-routing-20261210/operator-v3.4/docs/OPERATOR_CONTRACT.md) and [readiness evidence](https://github.com/naderimehrdad/Fx_MT5_Operator/blob/operator-v3.4-broker-routing-20261210/operator-v3.4/docs/readiness-20261211/README.md) before maintenance or submission.
